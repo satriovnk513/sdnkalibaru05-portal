@@ -1131,20 +1131,20 @@ async function loadEkskul() {
     const tbody = document.getElementById('ekskulTableBody');
     if (!tbody) return;
     
-    tbody.innerHTML = '<tr><td colspan="5">Memuat data...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6">Memuat data...</td></tr>';
     
     const { data, error } = await supabaseClient.from('extracurricular').select('*').order('order_index', { ascending: true });
     
     if (error) {
         console.error('Error loading extracurricular:', error);
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626">Gagal memuat data: ${escapeHtml(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#dc2626">Gagal memuat data: ${escapeHtml(error.message)}</td></tr>`;
         return;
     }
 
     tbody.innerHTML = '';
     
     if (!data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5">Belum ada data ekstrakurikuler.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6">Belum ada data ekstrakurikuler.</td></tr>';
         return;
     }
 
@@ -1159,6 +1159,7 @@ async function loadEkskul() {
         tr.innerHTML = `
             <td><div style="width:36px;height:36px;background:var(--t-red-bg);color:#da251c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;"><i class="${safeIcon}"></i></div></td>
             <td><strong>${safeName}</strong><br><small style="color:var(--t-muted)">${safeDesc}</small></td>
+            <td>${item.pembina ? escapeHtml(item.pembina) : '<small style="color:var(--t-muted)">–</small>'}</td>
             <td><span style="background:var(--t-blue-bg);color:var(--t-blue-ink);font-weight:700;padding:2px 8px;border-radius:12px;font-size:0.8rem;">📷 ${numPhotos} foto</span></td>
             <td>${escapeHtml(item.order_index || 99)}</td>
             <td>
@@ -1184,6 +1185,7 @@ function editEkskul(id, encodedData) {
     document.getElementById('ekskulName').value = item.name || '';
     document.getElementById('ekskulIcon').value = item.icon || 'fas fa-star';
     document.getElementById('ekskulDesc').value = item.description || '';
+    document.getElementById('ekskulPembina').value = item.pembina || '';
     document.getElementById('ekskulOrder').value = item.order_index || 99;
 
     renderExistingEkskulImgs();
@@ -1231,6 +1233,7 @@ async function saveEkskul(e) {
         const name = document.getElementById('ekskulName').value.trim();
         const icon = document.getElementById('ekskulIcon').value.trim() || 'fas fa-star';
         const description = document.getElementById('ekskulDesc').value.trim();
+        const pembina = document.getElementById('ekskulPembina').value.trim() || null;
         const order_index = parseInt(document.getElementById('ekskulOrder').value) || 99;
 
         // Upload new photos to storage 'photos'
@@ -1254,6 +1257,7 @@ async function saveEkskul(e) {
             name,
             icon,
             description,
+            pembina,
             order_index,
             image_urls: finalImageUrls,
         };

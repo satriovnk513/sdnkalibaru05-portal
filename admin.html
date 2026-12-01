@@ -1369,6 +1369,10 @@
                                     <small>Contoh pilihan icon: <code>fas fa-drum</code>, <code>fas fa-calculator</code>, <code>fas fa-flag</code>, <code>fas fa-fist-raised</code>, <code>fas fa-briefcase-medical</code>, <code>fas fa-campground</code>, <code>fas fa-quran</code>, <code>fas fa-palette</code>, <code>fas fa-child</code>, <code>fas fa-volleyball-ball</code></small>
                                 </div>
                                 <div class="form-group">
+                                    <label>Penanggung Jawab (Guru Pembina)</label>
+                                    <input type="text" id="ekskulPembina" maxlength="120" placeholder="Contoh: Ahmad Soleh, S.Pd.">
+                                </div>
+                                <div class="form-group">
                                     <label>Deskripsi Singkat</label>
                                     <textarea id="ekskulDesc" rows="3" required placeholder="Tuliskan penjelasan kegiatan ekstrakurikuler..."></textarea>
                                 </div>
@@ -1395,7 +1399,7 @@
                             <div class="table-responsive">
                                 <table>
                                     <colgroup><col style="width:50px"><col><col style="width:85px"><col style="width:65px"><col style="width:90px"></colgroup>
-                                    <thead><tr><th>Icon</th><th>Nama</th><th>Foto</th><th>Urutan</th><th>Aksi</th></tr></thead>
+                                    <thead><tr><th>Icon</th><th>Nama</th><th>Penanggung Jawab</th><th>Foto</th><th>Urutan</th><th>Aksi</th></tr></thead>
                                     <tbody id="ekskulTableBody"><tr><td colspan="5">Memuat data...</td></tr></tbody>
                                 </table>
                             </div>
@@ -1586,11 +1590,11 @@
     </script>
 
     <!-- Custom Scripts -->
-    <script src="ai-service.js?v=3"></script>
+    <script src="ai-service.js?v=4"></script>
     <script src="student-fields.js?v=2"></script>
     <script src="admin-students.js?v=7"></script>
     <script src="password-toggle.js?v=1"></script>
-    <script src="admin.js?v=9"></script>
+    <script src="admin.js?v=10"></script>
     <script src="attendance-sheet.js?v=9"></script>
     <script src="akun-saya.js?v=1"></script>
     <script src="admin-attendance.js?v=8"></script>
