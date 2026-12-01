@@ -1111,6 +1111,14 @@ img {
     font-size: 0.95rem;
 }
 
+.ekskul-card p.ekskul-pembina {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary, #da251c);
+}
+.ekskul-card p.ekskul-pembina i { margin-right: 0.35rem; }
+
 /* Ekskul Lightbox Modal */
 .ekskul-modal {
     position: fixed;

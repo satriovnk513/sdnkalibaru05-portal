@@ -108,6 +108,7 @@
             </div>
             <div class="ekskul-modal-footer" id="ekskulModalFooter">
                 <p id="ekskulModalDesc" style="margin:0;"></p>
+                <p id="ekskulModalPembina" style="margin:.5rem 0 0;font-weight:700;" hidden></p>
             </div>
         </div>
     </div>
@@ -128,7 +129,7 @@
     <!-- Supabase JS & Script -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
     <script src="supabase-config.js"></script>
-    <script src="ai-service.js?v=3"></script>
+    <script src="ai-service.js?v=4"></script>
     <script src="kalibot.js"></script>
     <script src="main.js?v=2"></script>
     <script>
@@ -183,6 +184,7 @@
                             <div class="ekskul-icon"><i class="${safeIcon}"></i></div>
                             <h3>${safeName}</h3>
                             <p>${safeDesc}</p>
+                            ${item.pembina ? `<p class="ekskul-pembina"><i class="fas fa-user-tie"></i> ${sanitizeHTML(item.pembina)}</p>` : ''}
                             <div class="ekskul-hover-hint"><i class="fas fa-images"></i> Lihat Galeri Foto</div>
                         `;
                         
@@ -208,6 +210,8 @@
             iconEl.className = String(item.icon || 'fas fa-star');
             document.getElementById('ekskulModalIcon').replaceChildren(iconEl);
             document.getElementById('ekskulModalDesc').textContent = item.description || '';
+            const pjEl = document.getElementById('ekskulModalPembina');
+            if (pjEl) { pjEl.textContent = item.pembina ? `Penanggung jawab: ${item.pembina}` : ''; pjEl.hidden = !item.pembina; }
             
             modal.style.display = 'flex';
             document.body.style.overflow = 'hidden';

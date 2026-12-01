@@ -96,11 +96,12 @@ BERIKUT DATA RESMI DAN MEMORI PENGETAHUAN SEKOLAH TERBARU:
         if (window.supabaseClient) {
             const { data: ekskuls } = await window.supabaseClient
                 .from('extracurricular')
-                .select('title, description');
+                .select('name, description, pembina')
+                .order('order_index', { ascending: true });
             if (ekskuls && ekskuls.length > 0) {
                 basePrompt += `\n--- KEGIATAN EKSTRAKURIKULER ---\n`;
                 ekskuls.forEach(e => {
-                    basePrompt += `- ${e.title}: ${e.description || 'Kegiatan ekstrakurikuler sekolah'}\n`;
+                    basePrompt += `- ${e.name}: ${e.description || 'Kegiatan ekstrakurikuler sekolah'}${e.pembina ? ` (penanggung jawab: ${e.pembina})` : ''}\n`;
                 });
             }
         }
