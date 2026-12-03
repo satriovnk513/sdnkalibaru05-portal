@@ -599,6 +599,24 @@
                 if (n && c.lengkap >= n) { cls = 'full'; lengkap += 1; } else if (c.terisi) cls = 'part'; else kosong += 1;
                 return `<td class="nl-x ${cls}"><button type="button" data-k="${esc(k.id)}" data-m="${esc(m.id)}" title="${esc(`${k.nama} · ${m.nama}: ${c.lengkap || 0}/${n} lengkap${c.kktp != null ? ` · KKTP ${c.kktp}` : ' · KKTP belum diisi'} · ${c.jumlah_uh || N.UH_BAWAAN} kolom UH`)}">${c.lengkap || 0}<small>/${n}</small>${c.kktp == null ? '<i title="KKTP belum diisi"></i>' : ''}</button></td>`;
             };
+            // Versi HP: kartu per kelas (tabel tetap untuk layar lebar).
+            const kartuKelas = (mx.kelas || []).map((k) => {
+                const n = k.siswa || 0;
+                let full = 0; let aktif = 0;
+                const chips = mx.mapel.map((m) => {
+                    const c = (k.sel || {})[m.id] || {};
+                    if (c.luar || c.hidden) return '';
+                    aktif += 1;
+                    let cls = 'none';
+                    if (n && c.lengkap >= n) { cls = 'full'; full += 1; } else if (c.terisi) cls = 'part';
+                    return `<button type="button" class="nl-chip ${cls}" data-k="${esc(k.id)}" data-m="${esc(m.id)}" title="${esc(m.nama)}"><b>${esc(m.kode)}</b>${c.lengkap || 0}/${n}${c.kktp == null ? '<i title="KKTP belum diisi"></i>' : ''}</button>`;
+                }).join('');
+                const pct = aktif ? Math.round((full / aktif) * 100) : 0;
+                return `<div class="nl-kc"><div class="nl-kc-top"><button type="button" class="nl-kls" data-kls="${esc(k.id)}">Kelas ${esc(k.nama)}</button>
+                    <span class="att-muted">${n} siswa · ${full}/${aktif} mapel lengkap</span></div>
+                    <div class="nl-kc-bar" role="img" aria-label="${pct}% mapel lengkap"><i style="width:${pct}%"></i></div>
+                    <div class="nl-kc-chips">${chips}</div></div>`;
+            }).join('');
             const body = (mx.kelas || []).map((k) => `<tr><th scope="row"><button type="button" class="nl-kls" data-kls="${esc(k.id)}">Kelas ${esc(k.nama)}</button><small>${k.siswa} siswa</small></th>${mx.mapel.map((m) => cellHtml(k, m)).join('')}</tr>`).join('');
             el.innerHTML = `<div class="inv-seg nl-seg" role="tablist" aria-label="Semester">
                     <button type="button" role="tab" data-smt="1" aria-selected="${smt === 1}">Semester Ganjil</button>
@@ -606,13 +624,18 @@
                 <div class="inv-stats"><div class="inv-stat"><b>${lengkap}</b><span>mapel × kelas lengkap</span></div>
                     <div class="inv-stat warn"><b>${total - lengkap - kosong}</b><span>sebagian terisi</span></div>
                     <div class="inv-stat"><b>${kosong}</b><span>belum mulai</span></div></div>
-                <p class="att-muted">Angka = siswa yang nilainya lengkap (UH 1–3, STS, SAS) / jumlah siswa. Titik kuning = KKTP belum diisi. Klik sel untuk melihat atau mengisi; klik nama kelas untuk semua mapel, riwayat, dan unduhan. Tanda — berarti mapel disembunyikan di kelas itu, tanda · berarti mapel itu bukan untuk tingkat tersebut.</p>
+                <details class="nl-help-hp"><summary>Cara membaca</summary><p class="att-muted">Angka = siswa yang nilainya lengkap (UH 1–3, STS, SAS) / jumlah siswa. Merah = belum mulai, kuning = sebagian, hijau = lengkap. Titik kuning = KKTP belum diisi. Ketuk mapel untuk mengisi; ketuk nama kelas untuk semua mapel, riwayat, dan unduhan.</p></details>
+                <p class="att-muted nl-help-pc">Angka = siswa yang nilainya lengkap (UH 1–3, STS, SAS) / jumlah siswa. Titik kuning = KKTP belum diisi. Klik sel untuk melihat atau mengisi; klik nama kelas untuk semua mapel, riwayat, dan unduhan. Tanda — berarti mapel disembunyikan di kelas itu, tanda · berarti mapel itu bukan untuk tingkat tersebut.</p>
                 <details class="nl-kode" open><summary><span class="nl-i" aria-hidden="true">i</span>Keterangan kode mapel</summary>
                     <dl>${mx.mapel.map((m) => `<div><dt>${esc(m.kode)}</dt><dd>${esc(m.nama)}${m.kelas_min > 1 || m.kelas_max < 6 ? ` <span class="att-muted">· hanya ${esc(m.kelas_teks)}</span>` : ''}</dd></div>`).join('')}</dl></details>
                 <div class="nl-mx-wrap"><table class="nl-mx"><thead><tr><th>Kelas</th>${mx.mapel.map((m) => `<th><abbr title="${esc(m.nama)}">${esc(m.kode)}</abbr></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+                <div class="nl-kcs">${kartuKelas}</div>
                 <div class="nl-legend"><span class="full"></span>Lengkap <span class="part"></span>Sebagian <span class="none"></span>Belum <span class="hid"></span>Tidak diajarkan</div>`;
             const kode = el.querySelector('.nl-kode');
-            try { if (localStorage.getItem('nilaiKodeTutup') === '1') kode.open = false; } catch { /* abaikan */ }
+            try {
+                const pref = localStorage.getItem('nilaiKodeTutup');
+                if (pref === '1' || (pref === null && window.matchMedia?.('(max-width: 640px)').matches)) kode.open = false;
+            } catch { /* abaikan */ }
             kode.addEventListener('toggle', () => { try { localStorage.setItem('nilaiKodeTutup', kode.open ? '0' : '1'); } catch { /* abaikan */ } });
             el.querySelectorAll('[data-smt]').forEach((b) => b.addEventListener('click', () => ctx.nav('matriks', { smt: Number(b.dataset.smt) })));
             el.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => ctx.nav('isi', { kelas: b.dataset.k, smt, mapel: b.dataset.m })));

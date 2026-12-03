@@ -741,6 +741,10 @@ async function runUi() {
             await page.fill('#attCekTanggal', cek);
             await page.click('#attCekReload');
             await page.waitForSelector('#attBelum .att-status-item');
+            if (vp.width < 640) {
+                const ys = await page.$$eval('#attBelum .att-status-item', (b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
+                check(ys.length === 2 && ys[0] === ys[1], `[${vp.tag}] HP: daftar kelas belum absen tampil 2 kolom`);
+            }
             check(/0 dari 2 kelas/.test(await page.textContent('#attStatus')) && (await page.$$('#attBelum .att-status-item')).length === 2,
                 `[${vp.tag}] daftar kelas yang belum absen: 0 dari 2 kelas, dua kelas tercantum`);
             check(/Kelas 1 A/.test(await page.textContent('#attBelum')) && /Sunarsih/.test(await page.textContent('#attBelum')), `[${vp.tag}] tiap kelas menampilkan nama wali kelas`);
@@ -1532,13 +1536,21 @@ async function runUi() {
         await page.click('.btn-login');
         await page.waitForSelector('#mainContent', { state: 'visible' });
         await page.evaluate(() => showTab('tabNilai', document.querySelector('[data-tab="tabNilai"]')));
-        await page.waitForSelector('.nl-mx');
+        await page.waitForSelector('.nl-mx', { state: 'attached' });
         await page.waitForTimeout(400);
+        const hp = vp.width < 640;
         check(await page.evaluate(() => document.querySelector('[data-tab="tabNilai"]').classList.contains('active') && document.getElementById('topbarTitle').textContent === 'Nilai Siswa'), `${T} menu Nilai Siswa aktif`);
         const cells = await page.$$eval('.nl-mx tbody tr:first-child td', (t) => t.map((x) => `${x.className.replace('nl-x ', '')}:${x.textContent}`));
         check(cells.join(',') === 'none:0/3,part:1/3,part:1/3,none:0/3,hid:·', `${T} matriks kelas × mapel + mapel di luar tingkat bertanda · (${cells})`);
         check(await page.$eval('.nl-mx tbody tr:first-child td:last-child', (td) => td.title) === 'Koding dan Kecerdasan Artifisial hanya untuk kelas 5 & 6', `${T} tanda · menjelaskan mapel itu hanya untuk kelas 5 & 6`);
         check(/Koding dan Kecerdasan Artifisial.*hanya kelas 5 & 6/.test(await page.textContent('.nl-kode')), `${T} keterangan kode mapel menyebut batas tingkat`);
+        if (hp) {
+            check(!(await page.isVisible('.nl-mx')) && (await page.$$('.nl-kc')).length === 2, `${T} HP: matriks tampil sebagai kartu per kelas, tabel disembunyikan`);
+            const chips = await page.$$eval('.nl-kc:first-child .nl-chip', (b) => b.map((x) => `${x.className.replace('nl-chip ', '')}:${x.textContent}`));
+            check(chips.join(',') === 'none:BIN0/3,part:MTK1/3,part:PAI1/3,none:BIG0/3', `${T} HP: chip per mapel berwarna, mapel di luar tingkat tidak ditampilkan (${chips})`);
+            check(!(await page.isVisible('.nl-kode dl')) && !(await page.isVisible('.nl-help-pc')), `${T} HP: keterangan kode & penjelasan panjang terlipat`);
+            await page.click('.nl-kode summary');
+        }
         const kode = (await page.textContent('.nl-kode dl')).replace(/\s+/g, ' ');
         check(await page.isVisible('.nl-kode dl') && /BIN ?Bahasa Indonesia/.test(kode) && /MTK ?Matematika/.test(kode), `${T} keterangan kode mapel (ikon i) tampil (${kode.slice(0, 80)})`);
         await page.click('.nl-kode summary');
@@ -1546,7 +1558,7 @@ async function runUi() {
         await page.click('.nl-kode summary');
         await shot(page, `nilai-07-admin-matriks-${vp.tag}.png`);
         check(await overflow(page) <= 0, `${T} matriks tidak bergeser ke samping`);
-        await page.click('.nl-mx tbody tr:first-child td:nth-child(3) button');
+        await page.click(hp ? '.nl-kc:first-child .nl-chip:nth-child(2)' : '.nl-mx tbody tr:first-child td:nth-child(3) button');
         await page.waitForSelector('#nlKktp');
         check(vp.tag !== '1366' || await page.isVisible('.nl-grid-head'), `${T} isi nilai tampil sebagai tabel di layar lebar`);
         await page.fill('[data-s="00000000-0000-4000-8000-000000000053"][data-f="sas"]', '77');
@@ -1563,8 +1575,9 @@ async function runUi() {
         await page.waitForFunction(() => document.querySelectorAll('.nl-mp').length === 3);
         check(true, `${T} matikan mapel yang tidak diajarkan (Bahasa Inggris) → hilang dari daftar`);
         await page.click('.nl-back');
-        await page.waitForSelector('.nl-mx');
+        await page.waitForSelector('.nl-mx', { state: 'attached' });
         check(/hid/.test(await page.getAttribute('.nl-mx tbody tr:first-child td:nth-child(5)', 'class')), `${T} matriks menandai mapel tidak diajarkan`);
+        if (hp) check((await page.$$('.nl-kc:first-child .nl-chip')).length === 3, `${T} HP: mapel yang tidak diajarkan hilang dari kartu kelas`);
         check(errors.length === 0, `${T} tidak ada error JavaScript (${errors.join(' | ').slice(0, 160)})`);
         await ctx.close();
     }
@@ -1680,8 +1693,14 @@ async function runUi() {
         await page.click('.btn-login');
         await page.waitForSelector('#mainContent', { state: 'visible' });
         await page.evaluate(() => showTab('tabJadwal', document.querySelector('[data-tab="tabJadwal"]')));
+        if (vp.width < 640) {
+            await page.waitForSelector('.jd-list');
+            check(await page.getAttribute('[data-mode="hari"]', 'aria-selected') === 'true', `${T} HP: jadwal langsung tampil per hari`);
+            await page.click('[data-mode="tabel"]');
+        }
         await page.waitForSelector('.jd-t');
         await page.waitForTimeout(400);
+        if (vp.width < 640) check(!(await page.isVisible('.jd-t tbody td:first-child')) && (await page.$eval('.jd-t', (t) => t.getBoundingClientRect().width)) <= 480, `${T} HP: tabel ringkas (tanpa kolom No, kolom waktu sempit)`);
         check((await page.$$('.jd-t tbody tr')).length === 11 && (await page.$$('#jdKelas option')).length === 2, `${T} tabel jadwal kelas (11 jam, pilih kelas)`);
         await page.click('.jd-t button[data-h="3"][data-j="1"]');
         await page.click('.jd-jenis [data-j="kegiatan"]');
@@ -1859,7 +1878,7 @@ async function runUi() {
         await page.click('.btn-login');
         await page.waitForSelector('#mainContent', { state: 'visible' });
         await page.evaluate(() => showTab('tabJadwal', document.querySelector('[data-tab="tabJadwal"]')));
-        await page.waitForSelector('.jd-t');
+        await page.waitForSelector('.jd-t, .jd-list');
         await page.click('#jdSeg [data-v="piket"]');
         await page.waitForSelector('.pk-day');
         await page.waitForTimeout(300);

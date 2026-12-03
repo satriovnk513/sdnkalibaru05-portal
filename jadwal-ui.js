@@ -71,7 +71,7 @@
             state.kelas = kelas;
             const hNow = J.hariDari(today());
             state.hari = Number(p.hari) || state.hari || hNow || 1;
-            state.mode = p.mode || state.mode || (ctx.wide ? 'tabel' : 'hari');
+            state.mode = p.mode || state.mode || (ctx.wide && !window.matchMedia?.('(max-width: 640px)').matches ? 'tabel' : 'hari');
             const info = list.find((k) => k.id === kelas);
             const peran = ctx.admin ? 'Admin' : (info.wali ? 'Wali kelas' : (info.mapel?.length ? `Guru ${info.mapel.join(', ')}` : 'Lihat'));
             el.innerHTML = `${head('Jadwal Pelajaran', `Kelas ${J.kelasTitik(info.nama)} · ${peran}`)}
