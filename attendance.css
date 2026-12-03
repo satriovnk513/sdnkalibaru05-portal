@@ -963,3 +963,42 @@ button.jd-slot:hover { background: var(--t-surface-2); }
 .kt-fs-btn .att-btn { gap: 6px; }
 .kt-fs-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kt-kode-txt { font-family: Consolas, 'Courier New', monospace; font-weight: 700; letter-spacing: .02em; }
+
+/* ===== Tampilan HP: Nilai (kartu per kelas), Jadwal (tabel ringkas), Kelola Absensi (grid 2 kolom) ===== */
+.nl-kcs, .nl-help-hp { display: none; }
+.nl-kcs { gap: 8px; }
+.nl-kc { border: 1px solid var(--att-line); border-radius: 12px; background: var(--t-surface); padding: 10px 12px; display: grid; gap: 8px; }
+.nl-kc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.nl-kc-top .nl-kls { font-size: .95rem; }
+.nl-kc-top .att-muted { font-size: .76rem; }
+.nl-kc-bar { height: 6px; border-radius: 99px; background: var(--t-surface-2); overflow: hidden; }
+.nl-kc-bar i { display: block; height: 100%; background: var(--att-h); border-radius: 99px; }
+.nl-kc-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 5px; }
+.nl-chip { position: relative; border: 1px solid transparent; border-radius: 9px; padding: 5px 6px; font: 600 .74rem inherit; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; text-align: left; }
+.nl-chip b { font-size: .76rem; font-weight: 800; }
+.nl-chip i { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 99px; background: #f59e0b; }
+.nl-chip.none { background: var(--t-red-bg); color: var(--t-red-ink); border-color: var(--t-red-line); }
+.nl-chip.part { background: var(--t-amber-bg); color: var(--t-amber-ink); border-color: var(--t-amber-line); }
+.nl-chip.full { background: var(--t-green-bg); color: var(--t-green-ink); border-color: var(--t-green-line); }
+.nl-help-hp { margin: 0 0 8px; }
+.nl-help-hp summary { cursor: pointer; font-weight: 600; font-size: .84rem; color: var(--t-text); }
+.nl-help-hp p { margin: 6px 0 0; font-size: .8rem; }
+@media (max-width: 640px) {
+    .nl-kcs { display: grid; }
+    .nl-help-hp { display: block; }
+    .nl-help-pc, .nl-mx-wrap { display: none; }
+    .nl-legend .none { background: var(--t-red-bg); }
+
+    .jd-t { min-width: 460px; font-size: .74rem; }
+    .jd-t th:first-child, .jd-t td:first-child { display: none; }
+    .jd-t thead th { padding: 6px 2px; font-size: .7rem; }
+    .jd-t td.jd-w, .jd-t tr.ist td:nth-child(2) { width: 52px; white-space: normal; font-size: .68rem; line-height: 1.2; padding: 2px; }
+    .jd-t td b { font-size: .72rem; }
+    .jd-t td small { font-size: .62rem; }
+
+    .att-status-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .att-status-item { min-height: 0; padding: 7px 10px; border-radius: 10px; }
+    .att-status-item b { font-size: .86rem; }
+    .att-status-item span { font-size: .72rem; }
+    .att-status-item i { font-size: .7rem; }
+}
