@@ -934,8 +934,23 @@ async function runUi() {
         await page.waitForFunction(() => window.__fake.calls.some((c) => c.fn === 'save_attendance'));
 
         await page.evaluate(() => showTab('tabRekapBulanan'));
-        await page.waitForSelector('#lpBlnOut .att-recap');
+        await page.waitForSelector('#lpBlnOut .att-recap', { state: 'attached' });
         check((await page.textContent('#topbarTitle')) === 'Rekap Bulanan', `${T} judul Rekap Bulanan`);
+        if (vp.width < 640) {
+            check(await page.isVisible('#lpBlnOut .rk-mob') && !(await page.isVisible('#lpBlnOut .att-recap')), `${T} HP: rekap tampil sebagai kartu, tabel disembunyikan`);
+            check((await page.$$('#lpBlnOut .rk-card')).length === 3 && /Rata-rata hadir/.test(await page.textContent('#lpBlnOut .rk-sum')), `${T} HP: 3 kartu siswa + ringkasan kelas`);
+            check(await page.$('#lpBlnOut .rk-card .rk-n.s-S') !== null && await page.$('#lpBlnOut .rk-dot.s-S') !== null, `${T} HP: kartu menandai siswa sakit (badge + titik)`);
+            await page.click('#lpBlnOut .rk-card summary');
+            check(await page.isVisible('#lpBlnOut .rk-card[open] .rk-cal') && (await page.$$('#lpBlnOut .rk-card[open] .rk-cal-h')).length === 7, `${T} HP: ketuk kartu → kalender 7 kolom`);
+            await page.click('#lpBlnOut [data-rk-sort="absen"]');
+            check(/S 1/.test(await page.textContent('#lpBlnOut .rk-card:first-child')), `${T} HP: urut "paling sering absen" menaruh siswa sakit di atas`);
+            check(await overflow(page) <= 0, `${T} HP: kartu rekap tidak bergeser ke samping`);
+            await shot(page, `laporan-01b-bulanan-kartu-${vp.tag}.png`);
+            await page.click('#lpBlnTabel');
+            check(await page.isVisible('#lpBlnOut .att-recap'), `${T} HP: tombol "Lihat tabel per tanggal" membuka tabel`);
+        } else {
+            check(!(await page.isVisible('#lpBlnOut .rk-mob')) && await page.isVisible('#lpBlnOut .att-recap'), `${T} PC: tetap tabel, kartu tidak tampil`);
+        }
         check(/I\.A/.test(await page.textContent('#lpBlnOut')) && (await page.$$('#lpBlnOut .att-recap tbody tr')).length === 3, `${T} pratinjau rekap bulanan 3 siswa`);
         check(await page.$('#lpBlnOut td.c-S') !== null, `${T} pratinjau menandai siswa sakit`);
         check(await overflow(page) <= 0, `${T} Rekap Bulanan tidak bergeser ke samping (tabel tanggal di dalam kotak gulir)`);

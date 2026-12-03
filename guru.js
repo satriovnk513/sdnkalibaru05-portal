@@ -1309,10 +1309,7 @@
                 const base = t.H + t.S + t.I + t.A + t.D;   // dispensasi dihitung hadir
                 return { ...s, t, pct: base ? Math.round(((t.H + t.D) / base) * 100) : null };
             });
-            const cards = rows.map((s) => `<div class="att-student-card">
-                <div><b>${esc(s.no)}. ${esc(s.nama)}</b><div class="att-muted">${s.pct === null ? 'Belum ada data' : `Hadir ${s.pct}%`}</div></div>
-                <div class="tot">${['S', 'I', 'A', 'D'].map((k) => (s.t[k] ? `<span class="att-badge ${k === 'A' ? 'bad' : k === 'S' ? 'warn' : k === 'I' ? 'info' : 'mute'}">${k} ${s.t[k]}</span>` : '')).join('') || (s.pct === null ? '' : '<span class="att-badge ok">Selalu hadir</span>')}</div>
-            </div>`).join('');
+
             const head = days.map((d) => `<th class="${d.libur ? 'libur' : ''}">${Number(d.tanggal.slice(8))}</th>`).join('');
             const body = rows.map((s) => `<tr><td>${esc(s.no)}</td><td class="nm">${esc(s.nama)}</td><td>${esc(s.jk || '')}</td>${days.map((d) => {
                 const v = s.status[d.tanggal];
@@ -1320,7 +1317,7 @@
             }).join('')}<td>${s.t.S}</td><td>${s.t.I}</td><td>${s.t.A}</td></tr>`).join('');
             $('gRkInfo').innerHTML = `<div class="att-alert info">Kelas ${esc(romawi(r.kelas))} · ${esc(window.Att.BULAN[m - 1])} ${y}: absensi diisi ${filled} dari ${esc(r.hari_efektif)} hari sekolah.</div>`;
             $('gRekap').innerHTML = `
-                <div class="att-student-cards">${cards || '<div class="att-alert info">Belum ada siswa.</div>'}</div>
+                ${window.RekapKartu.html(r)}
                 <details style="margin-top:16px"><summary class="att-btn att-btn-ghost att-btn-sm">Lihat tabel per tanggal</summary>
                     <div class="att-recap-wrap" style="margin-top:10px"><table class="att-recap">
                         <thead><tr><th>No</th><th>Nama</th><th>L/P</th>${head}<th>S</th><th>I</th><th>A</th></tr></thead>
@@ -1344,6 +1341,7 @@
                         <button type="button" class="att-btn att-btn-ghost" id="gRkSemXlsx" style="flex:1">Excel</button></div>
                     <p class="att-muted" style="margin:0">Format sama dengan daftar hadir kertas, tanda tangan Kepala Sekolah dan wali kelas.</p>
                 </div>`;
+            window.RekapKartu.wire($('gRekap'));
             wireRekapExports(classId, r);
         } catch (err) {
             $('gRekap').innerHTML = `<div class="att-alert err">${esc(errMessage(err))}</div>`;

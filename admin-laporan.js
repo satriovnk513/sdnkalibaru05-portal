@@ -76,10 +76,21 @@
         $('lpBlnOut').innerHTML = `
             <div class="att-alert info" style="margin-bottom:12px">Kelas <b>${esc(romawi(r.kelas))}</b> · ${esc(BULAN[r.bulan - 1])} ${esc(r.tahun)} · TA ${esc(h.tahun_ajaran)} · ${esc(wali)}<br>
                 Absensi harian terisi <b>${filled}</b> dari <b>${esc(r.hari_efektif)}</b> hari sekolah${r.hari_efektif > filled ? ' (sel kosong = belum diisi)' : ''}.</div>
-            <div class="att-recap-wrap"><table class="att-recap">
+            ${window.RekapKartu ? `<div class="rk-mob">${window.RekapKartu.html(r)}
+                <button type="button" class="att-btn att-btn-ghost rk-tabel-btn" id="lpBlnTabel" aria-expanded="false">Lihat tabel per tanggal</button></div>` : ''}
+            <div class="rk-desk" id="lpBlnDesk"><div class="att-recap-wrap"><table class="att-recap">
                 <thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>L/P</th>${head}<th>S</th><th>I</th><th>A</th><th>D</th></tr></thead>
                 <tbody>${body || `<tr><td colspan="${days.length + 8}">Belum ada siswa.</td></tr>`}</tbody></table></div>
-            <p class="att-muted" style="margin:8px 0 0">✓ hadir · S sakit · I izin · A alpa · D dispensasi · kolom merah = Sabtu, Minggu, atau libur.</p>`;
+            <p class="att-muted" style="margin:8px 0 0">✓ hadir · S sakit · I izin · A alpa · D dispensasi · kolom merah = Sabtu, Minggu, atau libur.</p></div>`;
+        // Layar HP: kartu per siswa; tabel lengkap tetap bisa dibuka. Layar lebar: tabel seperti biasa.
+        if (window.RekapKartu) {
+            window.RekapKartu.wire($('lpBlnOut'));
+            $('lpBlnTabel').addEventListener('click', (e) => {
+                const buka = $('lpBlnDesk').classList.toggle('buka');
+                e.currentTarget.textContent = buka ? 'Sembunyikan tabel' : 'Lihat tabel per tanggal';
+                e.currentTarget.setAttribute('aria-expanded', String(buka));
+            });
+        }
     }
 
     async function ensureMonth() {
